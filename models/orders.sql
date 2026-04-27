@@ -21,10 +21,9 @@ order_payments as (
         sum(case when payment_method = '{{ payment_method }}' then amount else 0 end) as {{ payment_method }}_amount,
         {% endfor -%}
 
-        sum(amount) as total_amount
+        sum(amount) as amount
 
     from payments
-
     group by order_id
 
 ),
@@ -32,24 +31,24 @@ order_payments as (
 final as (
 
     select
-        orders.order_id,
-        orders.customer_id,
-        orders.order_date,
-        orders.status,
+        o.order_id,
+        o.customer_id,
+        o.order_date,
+        o.status,
 
         {% for payment_method in payment_methods -%}
 
-        order_payments.{{ payment_method }}_amount,
+        p.{{ payment_method }}_amount,
 
         {% endfor -%}
 
-        order_payments.total_amount as amount
+        p.amount as total_amount
 
-    from orders
+    from orders o
 
 
-    left join order_payments
-        on orders.order_id = order_payments.order_id
+    left join order_payments p
+        on o.order_id = p.order_id
 
 )
 
